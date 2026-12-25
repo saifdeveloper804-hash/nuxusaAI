@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI — Interactive AI Tools & Prompt Directory</title>
+  
+  <!-- ================= CSS STYLING ================= -->
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.75);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: rgba(148, 163, 184, 0.2);
+      --success: #10b981;
+    }
+
+    /* Light Mode Variables */
+    body.light-mode {
+      --bg-color: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header & Navbar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 5%;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    body.light-mode header {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+
+    .logo span {
+      color: var(--text-main);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 5% 2.5rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Search & Filter Bar */
+    .controls {
+      max-width: 1100px;
+      margin: 0 auto 2.5rem;
+      padding: 0 5%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      width: fit-content;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .prompt-preview {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-bottom: 1.2rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    body.light-mode .prompt-preview {
+      background: #e2e8f0;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Modal Popup */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-color);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .modal h2 {
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HTML STRUCTURE ================= -->
+  <header>
+    <div class="logo">Nexus<span>AI</span></div>
+    <div class="nav-actions">
+      <button class="btn-outline" id="themeToggle">☀️ Light Mode</button>
+      <button class="btn-primary" id="openModalBtn">+ Add Prompt</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Supercharge Your Workflow with AI Prompts</h1>
+    <p>Explore curated, high-converting prompts for coding, video generation, business, and content creation.</p>
+  </section>
+
+  <section class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="Search prompts (e.g., coding, video, marketing, website)..." />
+    <div class="filter-tabs" id="filterTabs">
+      <button class="tab active" data-category="all">All Categories</button>
+      <button class="tab" data-category="Coding">Coding</button>
+      <button class="tab" data-category="Video AI">Video AI</button>
+      <button class="tab" data-category="Business">Business</button>
+      <button class="tab" data-category="Writing">Writing</button>
+    </div>
+  </section>
+
+  <main class="grid" id="cardsGrid">
+    <!-- Cards are dynamically rendered here by JavaScript -->
+  </main>
+
+  <!-- Modal Form to Add New Prompt -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Add Custom AI Prompt</h2>
+      <form id="promptForm">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="titleInput" required placeholder="e.g., Viral YouTube Hook" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="categoryInput">
+            <option value="Coding">Coding</option>
+            <option value="Video AI">Video AI</option>
+            <option value="Business">Business</option>
+            <option value="Writing">Writing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Short Description</label>
+          <input type="text" id="descInput" required placeholder="What does this prompt achieve?" />
+        </div>
+        <div class="form-group">
+          <label>Prompt Text</label>
+          <textarea id="promptInput" rows="3" required placeholder="Write the exact AI prompt..."></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn-outline" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Prompt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 NexusAI Hub • Built with HTML5, CSS3 & Vanilla JavaScript</p>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // 1. Initial Dataset
+    const promptsData = [
+      {
+        title: "Full-Stack Website Generator",
+        category: "Coding",
+        desc: "Generate clean, responsive landing pages in seconds.",
+        prompt: "Act as a senior frontend developer. Build a responsive landing page using HTML, CSS, and JS for a modern coffee shop with a working menu filter."
+      },
+      {
+        title: "Cinematic 9:16 AI Video Scene",
+        category: "Video AI",
+        desc: "Create ultra-realistic vertical comedy or luxury scenes.",
+        prompt: "9:16 vertical cinematic shot, luxury rooftop restaurant at night, golden warm lighting, shallow depth of field, 4k photorealistic, smooth camera pan."
+      },
+      {
+        title: "Local Business Pitch Script",
+        category: "Business",
+        desc: "Cold outreach message to sell websites to local restaurants.",
+        prompt: "Write a polite, persuasive WhatsApp message pitching a digital menu website to a local restaurant owner to help increase their online orders."
+      },
+      {
+        title: "Bug Fixer & Code Explainer",
+        category: "Coding",
+        desc: "Find errors in broken code and learn why they happened.",
+        prompt: "Analyze the following code, identify any syntax or logic bugs, provide the corrected version, and explain the fix in simple terms."
+      },
+      {
+        title: "Viral Short-Form Story Hook",
+        category: "Writing",
+        desc: "Keep viewers watching the first 3 seconds of your video.",
+        prompt: "Give me 5 high-retention opening hooks under 10 words for a short video about hidden tech tricks that save hours of work."
+      },
+      {
+        title: "E-Commerce Product Description",
+        category: "Business",
+        desc: "Turn basic product features into persuasive copy.",
+        prompt: "Write a compelling, benefit-driven product description for an online store using bullet points and a strong call-to-action."
+      }
+    ];
+
+    // DOM Elements
+    const cardsGrid = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterTabs = document.getElementById("filterTabs");
+    const themeToggle = document.getElementById("themeToggle");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const promptForm = document.getElementById("promptForm");
+
+    let currentCategory = "all";
+
+    // 2. Render Cards Function
+    function renderCards() {
+      const query = searchInput.value.toLowerCase();
+      cardsGrid.innerHTML = "";
+
+      const filtered = promptsData.filter(item => {
+        const matchesCategory = currentCategory === "all" || item.category === currentCategory;
+        const matchesSearch =
+          item.title.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query) ||
+          item.prompt.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No prompts found matching your search.</p>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <span class="badge">${item.category}</span>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <div class="prompt-preview">"${item.prompt}"</div>
+          </div>
+          <div class="card-footer">
+            <button class="btn-primary copy-btn" style="width: 100%;">📋 Copy Prompt</button>
+          </div>
+        `;
+
+        // Copy to Clipboard Functionality
+        const copyBtn = card.querySelector(".copy-btn");
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText(item.prompt);
+          copyBtn.textContent = "✅ Copied!";
+          copyBtn.style.background = "var(--success)";
+          setTimeout(() => {
+            copyBtn.textContent = "📋 Copy Prompt";
+            copyBtn.style.background = "var(--accent)";
+          }, 1800);
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    // 3. Category Filter Event
+    filterTabs.addEventListener("click", (e) => {
+      if (e.target.classList.contains("tab")) {
+        document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+        e.target.classList.add("active");
+        currentCategory = e.target.dataset.category;
+        renderCards();
+      }
+    });
+
+    // 4. Live Search Event
+    searchInput.addEventListener("input", renderCards);
+
+    // 5. Dark / Light Theme Toggle
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light-mode");
+      const isLight = document.body.classList.contains("light-mode");
+      themeToggle.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+    });
+
+    // 6. Modal Open / Close & Form Submission
+    openModalBtn.addEventListener("click", () => modalOverlay.classList.add("open"));
+    closeModalBtn.addEventListener("click", () => modalOverlay.classList.remove("open"));
+
+    promptForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newPrompt = {
+        title: document.getElementById("titleInput").value,
+        category: document.getElementById("categoryInput").value,
+        desc: document.getElementById("descInput").value,
+        prompt: document.getElementById("promptInput").value
+      };
+      promptsData.unshift(newPrompt);
+      promptForm.reset();
+      modalOverlay.classList.remove("open");
+      renderCards();
+    });
+
+    // Initial Render
+    renderCards();
+  </script>
+</body>
+</html>
